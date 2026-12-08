@@ -111,6 +111,7 @@ final class FileCache implements CacheInterface
         return $result;
     }
 
+    /** @param iterable<string, mixed> $values */
     public function setMultiple(iterable $values, null|int|\DateInterval $ttl = null): bool
     {
         $ok = true;

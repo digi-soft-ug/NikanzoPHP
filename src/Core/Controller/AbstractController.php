@@ -34,7 +34,7 @@ abstract class AbstractController
         return new Response(
             $status,
             ['Content-Type' => 'application/json'],
-            json_encode($data, $flags)
+            json_encode($data, $flags | JSON_THROW_ON_ERROR)
         );
     }
 
