@@ -42,9 +42,9 @@ use Psr\Log\NullLogger;
  */
 final class BillingController extends AbstractController
 {
-    private $lsClient;
-    private $licenseManager;
-    private $logger;
+    private LemonSqueezyClientInterface $lsClient;
+    private LicenseManagerInterface $licenseManager;
+    private LoggerInterface $logger;
 
     public function __construct(
         LemonSqueezyClientInterface $lsClient,
@@ -81,7 +81,7 @@ final class BillingController extends AbstractController
             return $this->error('Authentication required', 401);
         }
 
-        $userId = (int) $claims['sub'];
+        $userId = self::intValue($claims['sub']);
         $user = $this->licenseManager->findUser($userId);
 
         if ($user === null) {
@@ -89,26 +89,26 @@ final class BillingController extends AbstractController
         }
 
         /** @var array<string, mixed> $body */
-        $body = (array) ($request->getParsedBody() ?? []);
-        $variantId = trim((string) ($body['variant_id'] ?? ''));
+        $body = self::arrayValue($request->getParsedBody());
+        $variantId = trim(self::stringValue($body['variant_id'] ?? ''));
 
         if ($variantId === '') {
             return $this->error('variant_id is required', 422);
         }
 
         $appUrl = rtrim((string) (getenv('APP_URL') ?: ''), '/');
-        $successUrl = trim((string) ($body['success_url'] ?? ''));
+        $successUrl = trim(self::stringValue($body['success_url'] ?? ''));
         if ($successUrl === '') {
             $successUrl = $appUrl !== '' ? $appUrl . '/dashboard' : '/dashboard';
         }
 
-        $userEmail = (string) ($user['email'] ?? '');
+        $userEmail = self::stringValue($user['email'] ?? '');
 
         try {
             $url = $this->lsClient->createCheckout(
                 $variantId,
-                $user['id'],
-                $user['email'],
+                $userId,
+                $userEmail,
                 $successUrl
             );
         } catch (\Throwable $e) {
@@ -140,7 +140,6 @@ final class BillingController extends AbstractController
     {
         $rawBody = (string) $request->getBody();
         $signature = $request->getHeaderLine('X-Signature');
-        $secret = (string) (getenv('LEMONSQUEEZY_WEBHOOK_SECRET') ?: '');
 
         if (!$this->lsClient->verifyWebhookSignature($rawBody, $signature)) {
             $this->logger->warning('Webhook signature verification failed', [
@@ -158,11 +157,13 @@ final class BillingController extends AbstractController
             return $this->error('Malformed JSON payload', 400);
         }
 
-        $eventName = (string) ($payload['meta']['event_name'] ?? '');
-        $customData = (array) ($payload['meta']['custom_data'] ?? []);
-        $attrs = (array) ($payload['data']['attributes'] ?? []);
-        $subId = (string) ($payload['data']['id'] ?? '');
-        $userId = (int) ($customData['user_id'] ?? 0);
+        $meta = self::arrayValue($payload['meta'] ?? null);
+        $data = self::arrayValue($payload['data'] ?? null);
+        $eventName = self::stringValue($meta['event_name'] ?? '');
+        $customData = self::arrayValue($meta['custom_data'] ?? null);
+        $attrs = self::arrayValue($data['attributes'] ?? null);
+        $subId = self::stringValue($data['id'] ?? '');
+        $userId = self::intValue($customData['user_id'] ?? 0);
 
         $this->logger->info('Lemon Squeezy webhook received', [
             'event' => $eventName,

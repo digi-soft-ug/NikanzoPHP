@@ -15,7 +15,8 @@ final class MigrationRunner
     public function __construct(PDO $pdo)
     {
         $this->pdo = $pdo;
-        $this->driver = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $driver       = $this->pdo->getAttribute(PDO::ATTR_DRIVER_NAME);
+        $this->driver = is_string($driver) ? $driver : '';
     }
 
     /**

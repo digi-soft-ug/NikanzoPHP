@@ -28,7 +28,7 @@ final class HelloControllerTest extends TestCase
 
         $this->assertSame(200, $response->getStatusCode());
         $this->assertSame('application/json', $response->getHeaderLine('Content-Type'));
-        $expected = json_encode(['message' => 'Hello from NikanzoPHP']);
+        $expected = json_encode(['message' => 'Hello from NikanzoPHP'], JSON_THROW_ON_ERROR);
         $actual = (string) $response->getBody();
         $this->assertJsonStringEqualsJsonString($expected, $actual);
     }

@@ -21,9 +21,9 @@ use Psr\Http\Message\ServerRequestInterface;
  */
 final class BillingControllerTest extends TestCase
 {
-    /** @var LemonSqueezyClientInterface|MockObject */
+    /** @var LemonSqueezyClientInterface&MockObject */
     private $lsClient;
-    /** @var LicenseManagerInterface|MockObject */
+    /** @var LicenseManagerInterface&MockObject */
     private $licenseManager;
     /** @var BillingController */
     private $controller;
@@ -101,7 +101,7 @@ final class BillingControllerTest extends TestCase
         $payload = $this->subscriptionPayload('subscription_activated', 5, 'sub_abc123', [
             'renews_at' => '2026-05-27T00:00:00.000000Z',
         ]);
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -114,7 +114,7 @@ final class BillingControllerTest extends TestCase
             ->method('revokeUser')
             ->with(5);
         $payload = $this->subscriptionPayload('subscription_expired', 5, 'sub_abc123');
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -129,7 +129,7 @@ final class BillingControllerTest extends TestCase
         $payload = $this->subscriptionPayload('subscription_cancelled', 5, 'sub_abc123', [
             'ends_at' => '2026-04-30T23:59:59.000000Z',
         ]);
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -142,7 +142,7 @@ final class BillingControllerTest extends TestCase
             ->method('revokeUser')
             ->with(5);
         $payload = $this->subscriptionPayload('subscription_cancelled', 5, 'sub_abc123');
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -157,7 +157,7 @@ final class BillingControllerTest extends TestCase
         $payload = $this->subscriptionPayload('subscription_payment_success', 5, 'sub_abc123', [
             'renews_at' => '2026-06-27T00:00:00.000000Z',
         ]);
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -169,7 +169,7 @@ final class BillingControllerTest extends TestCase
         $this->licenseManager->expects($this->never())->method('revokeUser');
         $this->licenseManager->expects($this->never())->method('extendSubscription');
         $payload = $this->subscriptionPayload('order_created', 5, 'order_xyz');
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -182,7 +182,7 @@ final class BillingControllerTest extends TestCase
             'meta' => ['event_name' => 'subscription_activated', 'custom_data' => []],
             'data' => ['id' => 'sub_123', 'attributes' => ['renews_at' => null]],
         ];
-        $request = $this->webhookRequest(json_encode($payload), 'valid-sig');
+        $request = $this->webhookRequest(json_encode($payload, JSON_THROW_ON_ERROR), 'valid-sig');
         $response = $this->controller->webhook($request);
         $this->assertSame(204, $response->getStatusCode());
     }
@@ -218,8 +218,9 @@ final class BillingControllerTest extends TestCase
         $response = $this->controller->checkout($request);
 
         $this->assertSame(200, $response->getStatusCode());
-        $body = json_decode((string) $response->getBody(), true);
-        $this->assertSame('https://app.lemonsqueezy.com/checkout/buy/abc', $body['url']);
+        $body = json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertIsArray($body);
+        $this->assertSame('https://app.lemonsqueezy.com/checkout/buy/abc', $body['url'] ?? null);
     }
 
 

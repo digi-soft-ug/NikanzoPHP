@@ -5,11 +5,21 @@ use PDO;
 
 class Todo
 {
+    /** @var int|string|null */
     public $id;
+    /** @var string */
     public $title;
+    /** @var string */
     public $description;
+    /** @var bool|int|string */
     public $completed;
 
+    /**
+     * @param int|string|null $id
+     * @param string $title
+     * @param string $description
+     * @param bool|int|string $completed
+     */
     public function __construct($id = null, $title = '', $description = '', $completed = false)
     {
         $this->id = $id;
@@ -18,20 +28,28 @@ class Todo
         $this->completed = $completed;
     }
 
-    public static function all(PDO $db)
+    /** @return list<self> */
+    public static function all(PDO $db): array
     {
         $stmt = $db->query('SELECT * FROM todos');
-        return $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+        if ($stmt === false) {
+            return [];
+        }
+        /** @var list<self> $rows */
+        $rows = $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+
+        return $rows;
     }
 
-    public static function find(PDO $db, $id)
+    /** @param int|string $id */
+    public static function find(PDO $db, $id): self|false
     {
         $stmt = $db->prepare('SELECT * FROM todos WHERE id = ?');
         $stmt->execute([$id]);
         return $stmt->fetchObject(self::class);
     }
 
-    public function save(PDO $db)
+    public function save(PDO $db): bool
     {
         if ($this->id) {
             $stmt = $db->prepare('UPDATE todos SET title = ?, description = ?, completed = ? WHERE id = ?');
@@ -40,13 +58,14 @@ class Todo
             $stmt = $db->prepare('INSERT INTO todos (title, description, completed) VALUES (?, ?, ?)');
             $result = $stmt->execute([$this->title, $this->description, $this->completed]);
             if ($result) {
-                $this->id = $db->lastInsertId();
+                $lastId   = $db->lastInsertId();
+                $this->id = $lastId === false ? null : $lastId;
             }
             return $result;
         }
     }
 
-    public function delete(PDO $db)
+    public function delete(PDO $db): bool
     {
         if ($this->id) {
             $stmt = $db->prepare('DELETE FROM todos WHERE id = ?');

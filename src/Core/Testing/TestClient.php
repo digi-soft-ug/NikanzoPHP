@@ -54,8 +54,8 @@ final class TestClient
 
     /**
      * @param array<string, string> $headers
+     * @param array<string, mixed>|string $body
      */
-    /** @param array<string, mixed>|string $body */
     public function patch(string $uri, array|string $body = [], array $headers = []): ResponseInterface
     {
         return $this->request('PATCH', $uri, $headers, $body);

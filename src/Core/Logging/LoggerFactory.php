@@ -31,7 +31,17 @@ final class LoggerFactory
         $level    = $level    ?: ((string) getenv('NIKANZO_LOG_LEVEL')    ?: 'debug');
         $maxFiles = $maxFiles ?: (int)    (getenv('NIKANZO_LOG_MAX_FILES') ?: 7);
 
-        $monologLevel = Level::fromName(ucfirst(strtolower($level)));
+        // unknown NIKANZO_LOG_LEVEL → most verbose, never a boot failure
+        $monologLevel = match (strtolower($level)) {
+            'info'      => Level::Info,
+            'notice'    => Level::Notice,
+            'warning'   => Level::Warning,
+            'error'     => Level::Error,
+            'critical'  => Level::Critical,
+            'alert'     => Level::Alert,
+            'emergency' => Level::Emergency,
+            default       => Level::Debug,
+        };
 
         $logger  = new Logger($channel);
         $handler = $maxFiles > 0

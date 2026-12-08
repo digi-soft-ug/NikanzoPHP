@@ -28,7 +28,7 @@ final class QueryBuilder
     private string $table;
     /** @var list<string> */
     private array $selects = ['*'];
-    /** @var list<array{column: string, operator: string, value: mixed, boolean: string}> */
+    /** @var list<array{raw: string, boolean: string}|array{column: string, operator: string, param: string, boolean: string}> */
     private array $wheres = [];
     /** @var list<array{column: string, direction: string}> */
     private array $orders = [];
@@ -49,7 +49,7 @@ final class QueryBuilder
 
     public function select(string ...$columns): static
     {
-        $this->selects = $columns === [] ? ['*'] : $columns;
+        $this->selects = $columns === [] ? ['*'] : array_values($columns);
 
         return $this;
     }
@@ -66,6 +66,9 @@ final class QueryBuilder
         return $this->addWhere($column, $operator, $value, 'OR');
     }
 
+    /**
+     * @param array<mixed> $values
+     */
     public function whereIn(string $column, array $values): static
     {
         if ($values === []) {
@@ -115,7 +118,7 @@ final class QueryBuilder
 
     public function groupBy(string ...$columns): static
     {
-        $this->groups = $columns;
+        $this->groups = array_values($columns);
 
         return $this;
     }
@@ -142,8 +145,10 @@ final class QueryBuilder
     public function get(): array
     {
         $stmt = $this->execute($this->buildSelect());
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $rows;
     }
 
     /**
@@ -164,7 +169,7 @@ final class QueryBuilder
         $this->selects = $original;
         $row           = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        return (int) ($row['_count'] ?? 0);
+        return is_array($row) && is_numeric($row['_count'] ?? null) ? (int) $row['_count'] : 0;
     }
 
     /**
@@ -240,8 +245,10 @@ final class QueryBuilder
     {
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute($bindings);
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $rows;
     }
 
     // ── INTERNALS ─────────────────────────────────────────────────────────────
@@ -284,13 +291,9 @@ final class QueryBuilder
 
         $parts = [];
         foreach ($this->wheres as $i => $where) {
-            $raw  = $where['raw'] ?? null;
-            $part = $raw ?? sprintf(
-                '%s %s :%s',
-                $this->quoteColumn($where['column']),
-                $where['operator'],
-                $where['param']
-            );
+            $part = isset($where['raw'])
+                ? $where['raw']
+                : sprintf('%s %s :%s', $this->quoteColumn($where['column']), $where['operator'], $where['param']);
 
             $parts[] = ($i === 0 ? '' : ($where['boolean'] . ' ')) . $part;
         }

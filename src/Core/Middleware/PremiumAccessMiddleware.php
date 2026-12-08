@@ -69,7 +69,7 @@ final class PremiumAccessMiddleware implements MiddlewareInterface
             return $this->deny($request, 'Authentication required to access this feature.');
         }
 
-        $userId = isset($claims['sub']) ? (int) $claims['sub'] : 0;
+        $userId = isset($claims['sub']) && is_numeric($claims['sub']) ? (int) $claims['sub'] : 0;
         if ($userId <= 0) {
             return $this->deny($request, 'Invalid authentication token (missing sub claim).');
         }

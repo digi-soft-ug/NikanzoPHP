@@ -40,7 +40,7 @@ final class DashboardController extends AbstractController
     public function index(ServerRequestInterface $request): ResponseInterface
     {
         $claims   = $request->getAttribute('auth.claims', []);
-        $userId   = (int) ($claims['sub'] ?? 0);
+        $userId   = is_array($claims) ? self::intValue($claims['sub'] ?? 0) : 0;
         $isPremium = (bool) ($request->getAttribute('premium.user') !== null);
 
         $stats = [

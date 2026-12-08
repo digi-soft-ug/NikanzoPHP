@@ -20,7 +20,9 @@ final class MakeUsecaseCommandTest extends TestCase
 
     protected function tearDown(): void
     {
-        foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->base, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST) as $f) {
+        /** @var iterable<\SplFileInfo> $files */
+        $files = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->base, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        foreach ($files as $f) {
             $f->isDir() ? rmdir($f->getPathname()) : unlink($f->getPathname());
         }
         rmdir($this->base);
@@ -38,6 +40,6 @@ final class MakeUsecaseCommandTest extends TestCase
         self::assertStringContainsString('public function __invoke(array $input = []): array', $code);
         self::assertStringContainsString('return $input;', $code);
         self::assertStringNotContainsString('array  =', $code);
-        token_get_all($code, TOKEN_PARSE); // throws ParseError on invalid PHP
+        self::assertNotEmpty(token_get_all($code, TOKEN_PARSE)); // throws ParseError on invalid PHP
     }
 }

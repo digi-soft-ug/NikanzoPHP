@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace Nikanzo\Core\Controller;
 
 use Nikanzo\Core\Template\TemplateRenderer;
-use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response;
 use Psr\Http\Message\ResponseInterface;
 
@@ -17,11 +16,25 @@ use Psr\Http\Message\ResponseInterface;
  */
 abstract class AbstractController
 {
-    private static ?Psr17Factory $factory = null;
-
-    private static function factory(): Psr17Factory
+    /** Scalar → int exactly like a (int) cast; anything else (array, null, object) → $default. */
+    protected static function intValue(mixed $value, int $default = 0): int
     {
-        return self::$factory ??= new Psr17Factory();
+        return is_scalar($value) ? (int) $value : $default;
+    }
+
+    /** Scalar → string exactly like a (string) cast; anything else (array, null, object) → $default. */
+    protected static function stringValue(mixed $value, string $default = ''): string
+    {
+        return is_scalar($value) ? (string) $value : $default;
+    }
+
+    /** @return array<string, mixed> */
+    protected static function arrayValue(mixed $value): array
+    {
+        /** @var array<string, mixed> $array */
+        $array = is_array($value) ? $value : [];
+
+        return $array;
     }
 
     /**

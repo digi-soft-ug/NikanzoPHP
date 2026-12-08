@@ -106,24 +106,27 @@ final class LemonSqueezyClientTest extends TestCase
         $client->createCheckout('variant-99', 7, 'test@test.com', 'https://myapp.com/ok');
 
         $this->assertSame('/checkouts', $capturedPath);
+        $this->assertNotNull($capturedPayload);
+        /** @var array{data: array{type: string, attributes: array{checkout_data: array{email: string, custom: array{user_id: string}}}, relationships: array{store: array{data: array{type: string, id: string}}, variant: array{data: array{type: string, id: string}}}}} $payload */
+        $payload = $capturedPayload;
 
         // verify the JSON:API structure
-        $this->assertSame('checkouts', $capturedPayload['data']['type']);
-        $this->assertSame('stores',    $capturedPayload['data']['relationships']['store']['data']['type']);
-        $this->assertSame('test-store', $capturedPayload['data']['relationships']['store']['data']['id']);
-        $this->assertSame('variants',  $capturedPayload['data']['relationships']['variant']['data']['type']);
-        $this->assertSame('variant-99', $capturedPayload['data']['relationships']['variant']['data']['id']);
+        $this->assertSame('checkouts', $payload['data']['type']);
+        $this->assertSame('stores',    $payload['data']['relationships']['store']['data']['type']);
+        $this->assertSame('test-store', $payload['data']['relationships']['store']['data']['id']);
+        $this->assertSame('variants',  $payload['data']['relationships']['variant']['data']['type']);
+        $this->assertSame('variant-99', $payload['data']['relationships']['variant']['data']['id']);
 
         // user_id forwarded as custom data
         $this->assertSame(
             '7',
-            $capturedPayload['data']['attributes']['checkout_data']['custom']['user_id']
+            $payload['data']['attributes']['checkout_data']['custom']['user_id']
         );
 
         // email pre-filled
         $this->assertSame(
             'test@test.com',
-            $capturedPayload['data']['attributes']['checkout_data']['email']
+            $payload['data']['attributes']['checkout_data']['email']
         );
     }
 

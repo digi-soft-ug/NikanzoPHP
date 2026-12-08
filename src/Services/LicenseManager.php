@@ -58,6 +58,9 @@ final class LicenseManager implements LicenseManagerInterface
         }
 
         try {
+            if (!is_scalar($until)) {
+                return false; // not a date value → fail safe
+            }
             $expiry = new \DateTimeImmutable((string) $until);
 
             return $expiry > new \DateTimeImmutable();

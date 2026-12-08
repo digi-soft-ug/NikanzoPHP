@@ -12,7 +12,7 @@ final class Router implements RouterInterface
     /**
      * [ HTTP_METHOD => [ pattern => [class, method, paramNames] ] ]
      *
-     * @var array<string, array<string, array{0: string, 1: string, 2: array<string,string>}>>
+     * @var array<string, array<string, array{0: string, 1: string, 2: list<string>}>>
      */
     private array $routes = [];
 
