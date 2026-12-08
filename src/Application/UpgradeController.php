@@ -32,7 +32,7 @@ final class UpgradeController extends AbstractController
     public function index(ServerRequestInterface $request): ResponseInterface
     {
         $params = $request->getQueryParams();
-        $reason = isset($params['reason']) ? (string) $params['reason'] : null;
+        $reason = isset($params['reason']) && is_scalar($params['reason']) ? (string) $params['reason'] : null;
 
         return $this->render($this->renderer, 'upgrade.html.twig', [
             'reason' => $reason,

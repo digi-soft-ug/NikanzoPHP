@@ -169,6 +169,7 @@ final class Kernel
             $scopes = is_string($raw)
                 ? (preg_split('/\s+/', trim($raw)) ?: [])
                 : (is_array($raw) ? $raw : []);
+            $scopes = array_values(array_filter($scopes, 'is_string'));
         }
 
         $missing = array_values(array_diff($required, $scopes));
@@ -198,6 +199,10 @@ final class Kernel
      */
     public function checkPremium(string $controllerClass, string $method, ServerRequestInterface $request): ?ResponseInterface
     {
+        if (!class_exists($controllerClass)) {
+            throw new \ReflectionException("Class $controllerClass does not exist");
+        }
+
         // Check method-level attribute first, then fall back to class-level
         $methodRef     = new \ReflectionMethod($controllerClass, $method);
         $classRef      = new \ReflectionClass($controllerClass);
@@ -220,7 +225,7 @@ final class Kernel
 
         $claims = $request->getAttribute('auth.claims');
 
-        if (!is_array($claims) || !isset($claims['sub'])) {
+        if (!is_array($claims) || !isset($claims['sub']) || !is_numeric($claims['sub'])) {
             return $this->premiumDenied($request, $redirectTo, 'Authentication required to access this feature.');
         }
 

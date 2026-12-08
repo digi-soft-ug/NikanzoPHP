@@ -21,8 +21,8 @@ final class TodoController extends AbstractController
     public function index(ServerRequestInterface $request): ResponseInterface
     {
         $params = $request->getQueryParams();
-        $page   = max(1, (int) ($params['page'] ?? 1));
-        $limit  = min(100, max(1, (int) ($params['per_page'] ?? 20)));
+        $page   = max(1, self::intValue($params['page'] ?? 1, 1));
+        $limit  = min(100, max(1, self::intValue($params['per_page'] ?? 20, 20)));
 
         $qb    = new QueryBuilder($this->db, 'todos');
         $total = $qb->count();
@@ -55,13 +55,13 @@ final class TodoController extends AbstractController
     {
         $body = $request->getParsedBody();
 
-        if (!is_array($body) || !isset($body['title']) || trim((string) $body['title']) === '') {
+        if (!is_array($body) || !isset($body['title']) || trim(self::stringValue($body['title'])) === '') {
             return $this->error('title_required', 422);
         }
 
         $insertId = (new QueryBuilder($this->db, 'todos'))->insert([
-            'title'       => trim((string) $body['title']),
-            'description' => trim((string) ($body['description'] ?? '')),
+            'title'       => trim(self::stringValue($body['title'])),
+            'description' => trim(self::stringValue($body['description'] ?? '')),
             'completed'   => 0,
         ]);
 
@@ -86,16 +86,18 @@ final class TodoController extends AbstractController
         }
 
         $data = array_filter([
-            'title'       => isset($body['title'])       ? trim((string) $body['title'])       : null,
-            'description' => isset($body['description']) ? trim((string) $body['description']) : null,
-            'completed'   => isset($body['completed'])   ? (int) (bool) $body['completed']     : null,
+            'title'       => isset($body['title']) ? trim(self::stringValue($body['title'])) : null,
+            'description' => isset($body['description']) ? trim(self::stringValue($body['description'])) : null,
+            'completed'   => isset($body['completed']) ? (int) (bool) $body['completed'] : null,
         ], static fn ($v) => $v !== null);
 
         if ($data !== []) {
             (new QueryBuilder($this->db, 'todos'))->where('id', (int) $id)->update($data);
         }
 
-        return $this->json((new QueryBuilder($this->db, 'todos'))->find((int) $id));
+        $updated = (new QueryBuilder($this->db, 'todos'))->find((int) $id);
+
+        return $updated === null ? $this->error('not_found', 404) : $this->json($updated);
     }
 
     #[Route('/todos/{id}', methods: ['DELETE'])]

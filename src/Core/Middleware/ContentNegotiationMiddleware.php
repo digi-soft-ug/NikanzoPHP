@@ -50,10 +50,18 @@ final class ContentNegotiationMiddleware implements MiddlewareInterface
         arsort($types);
 
         foreach (array_keys($types) as $mime) {
-            if (str_contains($mime, 'json'))                                  return 'json';
-            if (str_contains($mime, 'html'))                                  return 'html';
-            if (str_contains($mime, 'text/plain'))                            return 'text';
-            if (str_contains($mime, 'xml'))                                   return 'xml';
+            if (str_contains($mime, 'json')) {
+                return 'json';
+            }
+            if (str_contains($mime, 'html')) {
+                return 'html';
+            }
+            if (str_contains($mime, 'text/plain')) {
+                return 'text';
+            }
+            if (str_contains($mime, 'xml')) {
+                return 'xml';
+            }
         }
 
         return 'any';

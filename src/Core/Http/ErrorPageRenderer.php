@@ -30,7 +30,8 @@ final class ErrorPageRenderer
     public static function isJsonClient(ServerRequestInterface $request): bool
     {
         $accept = strtolower($request->getHeaderLine('Accept'));
-        $format = (string) ($request->getAttribute('accept.format') ?? 'any');
+        $attr   = $request->getAttribute('accept.format');
+        $format = is_string($attr) ? $attr : 'any';
 
         return $format === 'json'
             || str_contains($accept, 'application/json')

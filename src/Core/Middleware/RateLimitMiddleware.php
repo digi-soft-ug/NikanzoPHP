@@ -61,7 +61,8 @@ final class RateLimitMiddleware implements MiddlewareInterface
 
     private function key(ServerRequestInterface $request): string
     {
-        $ip   = $request->getServerParams()['REMOTE_ADDR'] ?? 'unknown';
+        $addr = $request->getServerParams()['REMOTE_ADDR'] ?? null;
+        $ip   = is_string($addr) && $addr !== '' ? $addr : 'unknown';
         $path = $request->getUri()->getPath();
 
         return $ip . '|' . $path;
