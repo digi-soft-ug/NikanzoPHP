@@ -25,8 +25,8 @@ final class TestClient
     }
 
     /**
-     * @param array<string, string>  $headers
-     * @param array<string, mixed>   $query
+     * @param array<string, string> $headers
+     * @param array<string, mixed>  $query
      */
     public function get(string $uri, array $headers = [], array $query = []): ResponseInterface
     {
@@ -34,9 +34,9 @@ final class TestClient
     }
 
     /**
-     * @param array<string, string>  $headers
+     * @param array<string, string>       $headers
      * @param array<string, mixed>|string $body
-     * @param array<string, mixed>   $query
+     * @param array<string, mixed>        $query
      */
     public function post(string $uri, array|string $body = [], array $headers = [], array $query = []): ResponseInterface
     {
@@ -44,7 +44,7 @@ final class TestClient
     }
 
     /**
-     * @param array<string, string>  $headers
+     * @param array<string, string>       $headers
      * @param array<string, mixed>|string $body
      */
     public function put(string $uri, array|string $body = [], array $headers = []): ResponseInterface
@@ -53,7 +53,7 @@ final class TestClient
     }
 
     /**
-     * @param array<string, string> $headers
+     * @param array<string, string>       $headers
      * @param array<string, mixed>|string $body
      */
     public function patch(string $uri, array|string $body = [], array $headers = []): ResponseInterface
@@ -118,6 +118,7 @@ final class TestClient
 
     /**
      * @param array<string, string> $headers
+     *
      * @return array<string, string>
      */
     private function buildServer(array $headers): array

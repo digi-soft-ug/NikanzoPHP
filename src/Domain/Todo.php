@@ -1,4 +1,7 @@
 <?php
+
+declare(strict_types=1);
+
 namespace App\Model;
 
 use PDO;
@@ -16,8 +19,8 @@ class Todo
 
     /**
      * @param int|string|null $id
-     * @param string $title
-     * @param string $description
+     * @param string          $title
+     * @param string          $description
      * @param bool|int|string $completed
      */
     public function __construct($id = null, $title = '', $description = '', $completed = false)

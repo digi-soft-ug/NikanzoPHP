@@ -15,9 +15,10 @@ use ReflectionClass;
 final class RouteExtractor
 {
     /**
-     * @param string $prefix  Optional URI prefix (e.g. "/api/v1")
+     * @param string $prefix Optional URI prefix (e.g. "/api/v1")
+     *
      * @return array<string, array<string, array{0: string, 1: string, 2: list<string>}>>
-     *   [ HTTP_METHOD => [ '/path' => [controllerClass, methodName, paramNames] ] ]
+     *                                                                                    [ HTTP_METHOD => [ '/path' => [controllerClass, methodName, paramNames] ] ]
      */
     public static function extract(string $controllerClass, string $prefix = ''): array
     {
@@ -80,7 +81,8 @@ final class RouteExtractor
      * Match a URI path against a compiled route table.
      *
      * @param array<string, array<string, array{0: string, 1: string, 2: list<string>}>> $routes
-     * @return array{0: string, 1: string, 2: array<string,string>}|null  [class, method, params]
+     *
+     * @return array{0: string, 1: string, 2: array<string,string>}|null [class, method, params]
      */
     public static function matchPath(string $httpMethod, string $path, array $routes): ?array
     {

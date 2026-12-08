@@ -239,6 +239,7 @@ final class QueryBuilder
      * Run a raw query with optional bindings.
      *
      * @param array<string, mixed> $bindings
+     *
      * @return list<array<string, mixed>>
      */
     public function raw(string $sql, array $bindings = []): array

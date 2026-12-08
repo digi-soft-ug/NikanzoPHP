@@ -190,7 +190,7 @@ final class BillingController extends AbstractController
     /**
      * Route a verified webhook event to the appropriate handler.
      *
-     * @param array<string, mixed> $attrs  Subscription attributes from the payload
+     * @param array<string, mixed> $attrs Subscription attributes from the payload
      */
     private function dispatch(string $event, int $userId, string $subId, array $attrs): void
     {

@@ -112,9 +112,9 @@ final class LemonSqueezyClientTest extends TestCase
 
         // verify the JSON:API structure
         $this->assertSame('checkouts', $payload['data']['type']);
-        $this->assertSame('stores',    $payload['data']['relationships']['store']['data']['type']);
+        $this->assertSame('stores', $payload['data']['relationships']['store']['data']['type']);
         $this->assertSame('test-store', $payload['data']['relationships']['store']['data']['id']);
-        $this->assertSame('variants',  $payload['data']['relationships']['variant']['data']['type']);
+        $this->assertSame('variants', $payload['data']['relationships']['variant']['data']['type']);
         $this->assertSame('variant-99', $payload['data']['relationships']['variant']['data']['id']);
 
         // user_id forwarded as custom data

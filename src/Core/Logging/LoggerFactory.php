@@ -26,9 +26,9 @@ final class LoggerFactory
         string  $level    = '',
         int     $maxFiles = 0,
     ): LoggerInterface {
-        $channel  = $channel  ?: ((string) getenv('NIKANZO_LOG_CHANNEL')  ?: 'app');
-        $path     = $path     ?: ((string) getenv('NIKANZO_LOG_PATH')     ?: dirname(__DIR__, 3) . '/var/log/app.log');
-        $level    = $level    ?: ((string) getenv('NIKANZO_LOG_LEVEL')    ?: 'debug');
+        $channel  = $channel ?: ((string) getenv('NIKANZO_LOG_CHANNEL') ?: 'app');
+        $path     = $path ?: ((string) getenv('NIKANZO_LOG_PATH') ?: dirname(__DIR__, 3) . '/var/log/app.log');
+        $level    = $level ?: ((string) getenv('NIKANZO_LOG_LEVEL') ?: 'debug');
         $maxFiles = $maxFiles ?: (int)    (getenv('NIKANZO_LOG_MAX_FILES') ?: 7);
 
         // unknown NIKANZO_LOG_LEVEL → most verbose, never a boot failure

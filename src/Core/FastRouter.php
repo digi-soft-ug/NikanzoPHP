@@ -63,7 +63,7 @@ final class FastRouter implements RouterInterface
             return false;
         }
 
-        /** @var mixed $routes */
+        /**  */
         $routes = require $this->cacheFile;
         if (!is_array($routes)) {
             return false;

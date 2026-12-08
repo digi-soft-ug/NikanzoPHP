@@ -27,13 +27,16 @@ final class InputGuardsTest extends TestCase
     public function testChunkSizeMustBePositive(): void
     {
         $this->expectException(\InvalidArgumentException::class);
-        (new AsyncFileReader())->read(__FILE__, static function (): void {}, 0);
+        (new AsyncFileReader())->read(__FILE__, static function (): void {
+        }, 0);
     }
 
     public function testReadingStillDeliversTheWholeFile(): void
     {
         $got = '';
-        (new AsyncFileReader())->read(__FILE__, static function (string $c) use (&$got): void { $got .= $c; }, 64);
+        (new AsyncFileReader())->read(__FILE__, static function (string $c) use (&$got): void {
+            $got .= $c;
+        }, 64);
         self::assertSame(file_get_contents(__FILE__), $got);
     }
 }

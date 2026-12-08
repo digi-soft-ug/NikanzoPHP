@@ -20,8 +20,8 @@ final class SecurityHeadersMiddleware implements MiddlewareInterface
     private array $headers;
 
     /**
-     * @param array<string, string> $overrides  Key/value pairs to override or extend the default headers.
-     * @param bool                  $hsts       Whether to add Strict-Transport-Security (disable for local HTTP dev).
+     * @param array<string, string> $overrides Key/value pairs to override or extend the default headers.
+     * @param bool                  $hsts      Whether to add Strict-Transport-Security (disable for local HTTP dev).
      */
     public function __construct(array $overrides = [], bool $hsts = true)
     {

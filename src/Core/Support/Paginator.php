@@ -73,6 +73,7 @@ final class Paginator
      * Generate page URLs — pass a callable that receives the page number.
      *
      * @param callable(int): string $urlResolver
+     *
      * @return array{first: string, last: string, previous: string|null, next: string|null}
      */
     public function links(callable $urlResolver): array
@@ -81,7 +82,7 @@ final class Paginator
             'first'    => $urlResolver(1),
             'last'     => $urlResolver($this->lastPage),
             'previous' => $this->previousPage() !== null ? $urlResolver($this->previousPage()) : null,
-            'next'     => $this->nextPage() !== null     ? $urlResolver($this->nextPage())     : null,
+            'next'     => $this->nextPage() !== null ? $urlResolver($this->nextPage()) : null,
         ];
     }
 }

@@ -35,8 +35,8 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
     private LoggerInterface $logger;
 
     /**
-     * @param string        $apiKey      Bearer token (LEMONSQUEEZY_API_KEY)
-     * @param string        $storeId     Numeric store ID (LEMONSQUEEZY_STORE_ID)
+     * @param string                                              $apiKey      Bearer token (LEMONSQUEEZY_API_KEY)
+     * @param string                                              $storeId     Numeric store ID (LEMONSQUEEZY_STORE_ID)
      * @param (\Closure(string, array<mixed>): array<mixed>)|null $httpAdapter Optional HTTP adapter for testing.
      */
     public function __construct(
@@ -64,9 +64,9 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * @param string $userEmail  Pre-fill the checkout email field
      * @param string $successUrl Where LS redirects after a successful payment
      *
-     * @return string The hosted checkout URL to redirect the buyer to
-     *
      * @throws \RuntimeException on API or network error
+     *
+     * @return string The hosted checkout URL to redirect the buyer to
      */
     public function createCheckout(
         string $variantId,
@@ -120,7 +120,7 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * Always returns false (never throws) so callers can safely gate on the
      * return value without needing a try/catch.
      *
-     * @param string $rawBody  The raw, unparsed request body string
+     * @param string $rawBody   The raw, unparsed request body string
      * @param string $signature The value of the X-Signature header
      */
     public function verifyWebhookSignature(string $rawBody, string $signature, ?string $secret = null): bool
@@ -137,6 +137,7 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
 
     /**
      * @param array<mixed> $payload
+     *
      * @return array<mixed>
      */
     private function post(string $path, array $payload): array
@@ -154,9 +155,10 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * Execute a real cURL POST against the Lemon Squeezy API.
      *
      * @param array<mixed> $payload
-     * @return array<mixed>
      *
      * @throws \RuntimeException on cURL error, non-2xx response, or invalid JSON
+     *
+     * @return array<mixed>
      */
     private function curlPost(string $path, array $payload): array
     {

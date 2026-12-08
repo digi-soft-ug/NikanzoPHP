@@ -28,8 +28,8 @@ use Attribute;
 final class PremiumRequired
 {
     /**
-     * @param string $redirectTo  URL to redirect HTML clients to when access is denied.
-     *                            API clients (Accept: application/json) always receive 403 JSON.
+     * @param string $redirectTo URL to redirect HTML clients to when access is denied.
+     *                           API clients (Accept: application/json) always receive 403 JSON.
      */
     public function __construct(public readonly string $redirectTo = '/upgrade')
     {

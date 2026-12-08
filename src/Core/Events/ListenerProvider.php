@@ -12,7 +12,6 @@ final class ListenerProvider implements ListenerProviderInterface
     private array $listeners = [];
 
     /**
-     * @param callable $listener
      */
     public function addListener(string $eventClass, callable $listener): void
     {

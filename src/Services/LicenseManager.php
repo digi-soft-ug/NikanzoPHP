@@ -43,7 +43,7 @@ final class LicenseManager implements LicenseManagerInterface
      *   1. membership_level === 'premium'
      *   2. premium_until is null  (never expires) OR premium_until > now
      *
-     * @param array<string, mixed> $user  A row from the users table.
+     * @param array<string, mixed> $user A row from the users table.
      */
     public function isPremium(array $user): bool
     {
@@ -97,10 +97,10 @@ final class LicenseManager implements LicenseManagerInterface
     /**
      * Upgrade a user to the premium tier.
      *
-     * @param int                    $userId         Primary key of the user.
-     * @param string                 $subscriptionId External payment provider subscription ID
-     *                                               (e.g. Stripe sub_xxxxxxxx).
-     * @param \DateTimeImmutable|null $until         Expiry date/time; pass null for indefinite access.
+     * @param int                     $userId         Primary key of the user.
+     * @param string                  $subscriptionId External payment provider subscription ID
+     *                                                (e.g. Stripe sub_xxxxxxxx).
+     * @param \DateTimeImmutable|null $until          Expiry date/time; pass null for indefinite access.
      *
      * @throws \RuntimeException if the user is not found.
      */

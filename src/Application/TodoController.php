@@ -86,9 +86,9 @@ final class TodoController extends AbstractController
         }
 
         $data = array_filter([
-            'title'       => isset($body['title'])       ? trim(self::stringValue($body['title']))       : null,
+            'title'       => isset($body['title']) ? trim(self::stringValue($body['title'])) : null,
             'description' => isset($body['description']) ? trim(self::stringValue($body['description'])) : null,
-            'completed'   => isset($body['completed'])   ? (int) (bool) $body['completed']     : null,
+            'completed'   => isset($body['completed']) ? (int) (bool) $body['completed'] : null,
         ], static fn ($v) => $v !== null);
 
         if ($data !== []) {

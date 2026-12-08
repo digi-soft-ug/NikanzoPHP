@@ -189,7 +189,7 @@ final class BillingControllerTest extends TestCase
 
     // ── Helpers ────────────────────────────────────────────────────────────────
 
-        
+
     private function webhookRequest(string $rawBody, string $signature): ServerRequestInterface
     {
         $factory = new Psr17Factory();
@@ -200,9 +200,9 @@ final class BillingControllerTest extends TestCase
             ->withHeader('Content-Type', 'application/json')
             ->withBody($stream);
     }
-    
-    
-    
+
+
+
 
 
     public function testCheckoutReturnsCheckoutUrl(): void
@@ -264,6 +264,7 @@ final class BillingControllerTest extends TestCase
      * Build a minimal Lemon Squeezy webhook payload.
      *
      * @param array<string, mixed> $extraAttrs
+     *
      * @return array<string, mixed>
      */
     private function subscriptionPayload(
