@@ -2,7 +2,6 @@
 
 # Composer dependencies
 /vendor/
-composer.lock
 .env
 
 
@@ -56,3 +55,8 @@ coverage/
 
 # Ignore local config overrides
 config/local.php
+
+# quality tooling (installed per clone, never committed)
+/tools/*/vendor/
+.php-cs-fixer.cache
+/phpunit.xml.bak

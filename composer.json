@@ -45,11 +45,16 @@
     "nikan"
   ],
   "scripts": {
-    "test": "phpunit",
-    "phpstan": "phpstan analyse",
+    "test": "phpunit --no-progress",
+    "phpstan": "phpstan analyse --no-progress --memory-limit=1G",
     "phpstan:ci": "phpstan analyse --error-format=github",
-    "php-cs-fixer": "php-cs-fixer fix --dry-run --diff",
-    "php-cs-fixer:fix": "php-cs-fixer fix",
+    "cs:check": "php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --dry-run --diff --allow-risky=yes",
+    "cs:fix": "php tools/php-cs-fixer/vendor/bin/php-cs-fixer fix --allow-risky=yes",
+    "quality": [
+      "@cs:check",
+      "@phpstan",
+      "@test"
+    ],
     "security-check": "composer check-platform-reqs",
     "psalm": "psalm --show-info=true"
   }

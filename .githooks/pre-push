@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Repository-local pre-push gate. Install once per clone:  git config core.hooksPath .githooks   (never global; `bash bin/ci/install-hooks.sh` does it)
+# For EVERY ref being pushed the exact outgoing commit is checked in a disposable worktree (not HEAD, not the dirty checkout). Fail closed. No bypass switch.
+set -u
+ROOT="$(git rev-parse --show-toplevel)"
+zero=0000000000000000000000000000000000000000
+rc=0; n=0
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "$zero" ] && continue              # deleting a remote ref pushes no code
+  n=$((n+1))
+  echo "pre-push: $local_ref -> $remote_ref  commit ${local_sha:0:12}"
+  bash "$ROOT/bin/ci/quality-gate.sh" "$local_sha" || rc=1
+done
+[ "$n" -gt 0 ] || echo "pre-push: nothing to check"
+exit "$rc"
