@@ -48,6 +48,7 @@ final class FileCache implements CacheInterface
 
         if ($entry['expires'] !== null && time() > $entry['expires']) {
             @unlink($file);
+            $this->invalidateOpcache($file);
 
             return $default;
         }
@@ -63,7 +64,20 @@ final class FileCache implements CacheInterface
         $entry   = ['expires' => $expires, 'value' => $value];
         $content = '<?php return ' . var_export($entry, true) . ';';
 
-        return (bool) file_put_contents($this->path($key), $content, LOCK_EX);
+        $file = $this->path($key);
+        // Write to a temp file and rename: readers (which `include` the entry) never see a truncated/partial file.
+        $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
+        if (file_put_contents($tmp, $content) === false) {
+            return false;
+        }
+        if (!@rename($tmp, $file)) {
+            @unlink($tmp);
+
+            return false;
+        }
+        $this->invalidateOpcache($file);
+
+        return true;
     }
 
     public function delete(string $key): bool
@@ -71,7 +85,10 @@ final class FileCache implements CacheInterface
         $this->validateKey($key);
         $file = $this->path($key);
 
-        return !is_file($file) || unlink($file);
+        $ok = !is_file($file) || unlink($file);
+        $this->invalidateOpcache($file);
+
+        return $ok;
     }
 
     public function clear(): bool
@@ -117,6 +134,14 @@ final class FileCache implements CacheInterface
     public function has(string $key): bool
     {
         return $this->get($key, $this) !== $this;
+    }
+
+    /** Entries are read with include; without this OPcache serves the previous value for up to opcache.revalidate_freq seconds. */
+    private function invalidateOpcache(string $file): void
+    {
+        if (function_exists('opcache_invalidate')) {
+            @opcache_invalidate($file, true);
+        }
     }
 
     private function path(string $key): string

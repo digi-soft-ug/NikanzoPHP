@@ -7,12 +7,6 @@ namespace Nikanzo\Core\Database;
 use PDO;
 use Throwable;
 
-interface MigrationInterface
-{
-    public function up(PDO $pdo): void;
-    public function down(PDO $pdo): void;
-}
-
 final class MigrationRunner
 {
     private string $driver;
@@ -53,10 +47,16 @@ final class MigrationRunner
             try {
                 $migration->up($this->pdo);
                 $this->recordMigration($name);
-                $this->pdo->commit();
+                // MySQL/MariaDB implicitly commit on DDL, which ends the wrapping transaction: commit()/rollBack() would throw
+                // "There is no active transaction" although the migration itself succeeded.
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->commit();
+                }
                 $ran[] = $name;
             } catch (Throwable $e) {
-                $this->pdo->rollBack();
+                if ($this->pdo->inTransaction()) {
+                    $this->pdo->rollBack();
+                }
                 throw new \RuntimeException(sprintf('Migration %s failed: %s', $name, $e->getMessage()), (int) $e->getCode(), $e);
             }
         }
