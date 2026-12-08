@@ -15,6 +15,9 @@ final class CsrfTokenManager
 
     public function __construct(private readonly int $tokenLength = 32)
     {
+        if ($tokenLength < 1) {
+            throw new \InvalidArgumentException('CSRF token length must be at least 1 byte.');
+        }
     }
 
     /** Return (and lazily create) the session-bound CSRF token. */
