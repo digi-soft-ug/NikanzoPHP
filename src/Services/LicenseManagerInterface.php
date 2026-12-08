@@ -6,6 +6,7 @@ namespace Nikanzo\Services;
 
 interface LicenseManagerInterface
 {
+    /** @param array<string, mixed> $user */
     public function isPremium(array $user): bool;
 
     /** @return array<string, mixed>|null */

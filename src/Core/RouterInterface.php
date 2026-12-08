@@ -12,7 +12,7 @@ interface RouterInterface
 
     /**
      * @return array{0: string, 1: string, 2: array<string,string>}|null
-     *   [controllerClass, method, routeParams] or null if not matched
+     *                                                                   [controllerClass, method, routeParams] or null if not matched
      */
     public function match(ServerRequestInterface $request): ?array;
 }

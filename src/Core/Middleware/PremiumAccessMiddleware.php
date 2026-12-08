@@ -43,8 +43,8 @@ final class PremiumAccessMiddleware implements MiddlewareInterface
     private readonly array $protectedPrefixes;
 
     /**
-     * @param list<string> $protectedPrefixes  URI path prefixes that require a premium subscription.
-     * @param string       $upgradeUrl         Where to redirect HTML clients who are not premium.
+     * @param list<string> $protectedPrefixes URI path prefixes that require a premium subscription.
+     * @param string       $upgradeUrl        Where to redirect HTML clients who are not premium.
      */
     public function __construct(
         private readonly LicenseManager $licenseManager,
@@ -69,7 +69,7 @@ final class PremiumAccessMiddleware implements MiddlewareInterface
             return $this->deny($request, 'Authentication required to access this feature.');
         }
 
-        $userId = isset($claims['sub']) ? (int) $claims['sub'] : 0;
+        $userId = isset($claims['sub']) && is_numeric($claims['sub']) ? (int) $claims['sub'] : 0;
         if ($userId <= 0) {
             return $this->deny($request, 'Invalid authentication token (missing sub claim).');
         }

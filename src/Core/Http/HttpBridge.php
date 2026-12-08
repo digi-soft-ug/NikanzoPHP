@@ -35,12 +35,14 @@ final class HttpBridge
 
         foreach ($request->headers->all() as $name => $values) {
             foreach ($values as $value) {
-                $psrRequest = $psrRequest->withAddedHeader($name, $value);
+                if ($value !== null) {
+                    $psrRequest = $psrRequest->withAddedHeader($name, $value);
+                }
             }
         }
 
         $content = $request->getContent();
-        if ($content !== false && $content !== '') {
+        if ($content !== '') {
             $psrRequest = $psrRequest->withBody($factory->createStream($content));
         }
 

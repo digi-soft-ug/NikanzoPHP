@@ -28,23 +28,22 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
     private const BASE_URL = 'https://api.lemonsqueezy.com/v1';
     private const TIMEOUT = 10;
 
-    /**
-     * @param string        $apiKey      Bearer token (LEMONSQUEEZY_API_KEY)
-     * @param string        $storeId     Numeric store ID (LEMONSQUEEZY_STORE_ID)
-     * @param \Closure|null $httpAdapter Optional HTTP adapter for testing.
-     *                                   Signature: fn(string $path, array $payload): array
-     * @param LoggerInterface $logger
-     */
-    private $apiKey;
-    private $storeId;
-    private $httpAdapter;
-    private $logger;
+    private string $apiKey;
+    private string $storeId;
+    /** @var (\Closure(string, array<mixed>): array<mixed>)|null */
+    private ?\Closure $httpAdapter;
+    private LoggerInterface $logger;
 
+    /**
+     * @param string                                              $apiKey      Bearer token (LEMONSQUEEZY_API_KEY)
+     * @param string                                              $storeId     Numeric store ID (LEMONSQUEEZY_STORE_ID)
+     * @param (\Closure(string, array<mixed>): array<mixed>)|null $httpAdapter Optional HTTP adapter for testing.
+     */
     public function __construct(
         string $apiKey,
         string $storeId,
         ?\Closure $httpAdapter = null,
-        LoggerInterface $logger = null
+        ?LoggerInterface $logger = null
     ) {
         $this->apiKey = $apiKey;
         $this->storeId = $storeId;
@@ -65,9 +64,9 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * @param string $userEmail  Pre-fill the checkout email field
      * @param string $successUrl Where LS redirects after a successful payment
      *
-     * @return string The hosted checkout URL to redirect the buyer to
-     *
      * @throws \RuntimeException on API or network error
+     *
+     * @return string The hosted checkout URL to redirect the buyer to
      */
     public function createCheckout(
         string $variantId,
@@ -101,7 +100,9 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
 
         $response = $this->post('/checkouts', $payload);
 
-        $url = $response['data']['attributes']['url'] ?? null;
+        $data       = $response['data'] ?? null;
+        $attributes = is_array($data) ? ($data['attributes'] ?? null) : null;
+        $url        = is_array($attributes) ? ($attributes['url'] ?? null) : null;
 
         if (!is_string($url) || $url === '') {
             throw new \RuntimeException('Lemon Squeezy did not return a checkout URL.');
@@ -119,7 +120,7 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * Always returns false (never throws) so callers can safely gate on the
      * return value without needing a try/catch.
      *
-     * @param string $rawBody  The raw, unparsed request body string
+     * @param string $rawBody   The raw, unparsed request body string
      * @param string $signature The value of the X-Signature header
      */
     public function verifyWebhookSignature(string $rawBody, string $signature, ?string $secret = null): bool
@@ -136,6 +137,7 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
 
     /**
      * @param array<mixed> $payload
+     *
      * @return array<mixed>
      */
     private function post(string $path, array $payload): array
@@ -153,9 +155,10 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
      * Execute a real cURL POST against the Lemon Squeezy API.
      *
      * @param array<mixed> $payload
-     * @return array<mixed>
      *
      * @throws \RuntimeException on cURL error, non-2xx response, or invalid JSON
+     *
+     * @return array<mixed>
      */
     private function curlPost(string $path, array $payload): array
     {
@@ -192,7 +195,10 @@ final class LemonSqueezyClient implements LemonSqueezyClientInterface
         $data = json_decode((string) $raw, true, 512, JSON_THROW_ON_ERROR);
 
         if ($status >= 400) {
-            $detail = $data['errors'][0]['detail'] ?? "HTTP {$status}";
+            $errors = $data['errors'] ?? null;
+            $first  = is_array($errors) ? ($errors[0] ?? null) : null;
+            $msg    = is_array($first) ? ($first['detail'] ?? null) : null;
+            $detail = is_string($msg) ? $msg : "HTTP {$status}";
             $this->logger->error('Lemon Squeezy API error', ['status' => $status, 'detail' => $detail]);
             throw new \RuntimeException('Lemon Squeezy API error: ' . $detail);
         }

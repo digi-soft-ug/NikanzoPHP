@@ -85,13 +85,13 @@ namespace {$namespace};
 final class {$class}
 {
     /**
-     * @param array<string, mixed> $input
+     * @param array<string, mixed> \$input
      * @return array<string, mixed>
      */
-    public function __invoke(array $input = []): array
+    public function __invoke(array \$input = []): array
     {
         // TODO: implement use case logic
-        return $input;
+        return \$input;
     }
 }
 PHP;

@@ -21,6 +21,7 @@ final class EventDispatcher implements EventDispatcherInterface
                 break;
             }
 
+            /** @var callable(object): mixed $listener */
             $listener($event);
         }
 

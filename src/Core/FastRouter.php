@@ -10,7 +10,7 @@ use Psr\Http\Message\ServerRequestInterface;
 final class FastRouter implements RouterInterface
 {
     /**
-     * @var array<string, array<string, array{0: string, 1: string, 2: array<string,string>}>>
+     * @var array<string, array<string, array{0: string, 1: string, 2: list<string>}>>
      */
     private array $routes = [];
     private bool $cacheLoaded = false;
@@ -63,11 +63,13 @@ final class FastRouter implements RouterInterface
             return false;
         }
 
+        /**  */
         $routes = require $this->cacheFile;
         if (!is_array($routes)) {
             return false;
         }
 
+        /** @var array<string, array<string, array{0: string, 1: string, 2: list<string>}>> $routes */
         $this->routes      = $routes;
         $this->cacheLoaded = true;
         $this->dirty       = false;
