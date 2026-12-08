@@ -39,7 +39,7 @@ class Todo
             return [];
         }
         /** @var list<self> $rows */
-        $rows = $stmt->fetchAll(PDO::FETCH_CLASS, self::class);
+        $rows = $stmt->fetchAll(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, self::class);
 
         return $rows;
     }
@@ -49,7 +49,11 @@ class Todo
     {
         $stmt = $db->prepare('SELECT * FROM todos WHERE id = ?');
         $stmt->execute([$id]);
-        return $stmt->fetchObject(self::class);
+        // PROPS_LATE: run the constructor first, then assign the columns (otherwise its defaults overwrite the row)
+        $stmt->setFetchMode(PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE, self::class);
+        $todo = $stmt->fetch();
+
+        return $todo instanceof self ? $todo : false;
     }
 
     public function save(PDO $db): bool
